@@ -41,7 +41,7 @@ namespace KleeneStar.Ldap.WebFragment
             // delete or synchronization
             Table.DataService<global::KleeneStar.Ldap.WWW.Api._1_.LdapConnections.Table>();
             Table.Bind = _ => new Binding()
-                .Add(new BindFilter())
+                .Add(new BindQuickbar())
                 .Add(new BindPaging() { Source = LdapConnectionViewPaginationFragment.ContentId });
 
             Add(Table);
