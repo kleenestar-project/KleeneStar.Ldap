@@ -29,6 +29,7 @@ namespace KleeneStar.Ldap
     /// </remarks>
     [Name("kleenestar.ldap:plugin.name")]
     [Description("kleenestar.ldap:plugin.description")]
+    [Icon("/assets/img/kleenestar.ldap.svg")]
     [Application<KleeneStarApplication>()]
     [Dependency("webexpress.webapp")]
     [Dependency("kleenestar.core")]

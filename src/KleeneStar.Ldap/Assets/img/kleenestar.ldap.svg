@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="150" height="150" viewBox="0 0 150 150" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <title>KleeneStar.Ldap</title>
+  <rect width="150" height="150" x="0" y="0" style="fill:#ff6600;stroke:none" />
+  <g style="fill:none;stroke:#ffffff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round">
+    <path d="M75,53 V76 M36,96 V76 H114 V96" />
+    <rect x="57" y="23" width="36" height="30" rx="6" />
+    <rect x="20" y="96" width="32" height="30" rx="6" />
+    <rect x="98" y="96" width="32" height="30" rx="6" />
+  </g>
+</svg>
