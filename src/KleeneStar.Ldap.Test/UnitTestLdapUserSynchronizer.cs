@@ -2,7 +2,9 @@ using KleeneStar.Core;
 using KleeneStar.Core.WebIdentity;
 using KleeneStar.Ldap.Test.Fixture;
 using KleeneStar.Ldap.WebLdap;
+using KleeneStar.Ldap.WebRestApi;
 using KleeneStar.Model.Entities;
+using WebExpress.WebCore.WebMessage;
 using WebExpress.WebIndex.Queries;
 
 namespace KleeneStar.Ldap.Test
@@ -18,6 +20,7 @@ namespace KleeneStar.Ldap.Test
     {
         private const string Key = "ldap-sync";
 
+        private readonly string _database = "ldap-sync-" + Guid.NewGuid().ToString("N");
         private readonly FakeDirectory _directory = new();
         private readonly LdapSourceSettings _settings = new()
         {
@@ -29,9 +32,12 @@ namespace KleeneStar.Ldap.Test
             SearchBase = "DC=corp,DC=example,DC=com"
         };
 
+        /// <summary>
+        /// Creates an isolated account store and registers the simulated directory.
+        /// </summary>
         public UnitTestLdapUserSynchronizer()
         {
-            LdapHubFixture.Initialize("ldap-sync-" + Guid.NewGuid().ToString("N"));
+            LdapHubFixture.Initialize(_database);
 
             CoreHub.AuthenticationSourceManager.Register(new LdapAuthenticationSource(_settings, _directory));
             LdapUserSynchronizer.DirectoryFactory = _ => _directory;
@@ -159,6 +165,52 @@ namespace KleeneStar.Ldap.Test
 
             Assert.Equal(2, back.Enabled);
             Assert.Equal(IdentityState.Active, Account("heidi").State);
+        }
+
+        /// <summary>
+        /// Verifies that disabling an administrator or the administrators group revokes page and API access.
+        /// </summary>
+        /// <param name="disableGroup">Whether to disable the group instead of the directory account.</param>
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ManagementAccess_RequiresActiveAccountAndGroup(bool disableGroup)
+        {
+            // arrange
+            _directory.User("alex");
+            LdapUserSynchronizer.Synchronize(_settings);
+            var id = Account("alex").Id;
+            using var acting = CoreHub.SessionManager.BeginIdentity(id);
+            Assert.False(LdapAuthorization.MayManage(null));
+            using (var db = InMemoryDbContextFactory.Create(_database))
+            {
+                var admin = new Group { Id = Group.AdministratorsId, Name = "Admin" };
+                db.Groups.Add(admin);
+                db.Identities.Single(x => x.Id == id).GroupMemberships.Add(new IdentityGroupMembership { Group = admin });
+                db.SaveChanges();
+            }
+
+            Assert.True(LdapAuthorization.MayManage(null));
+
+            // act
+            if (disableGroup)
+            {
+                using var db = InMemoryDbContextFactory.Create(_database);
+                db.Groups.Single(x => x.Id == Group.AdministratorsId).State = GroupState.Disabled;
+                db.SaveChanges();
+            }
+            else
+            {
+                _directory.Users.Clear();
+                _directory.User("alex", accountControl: 514);
+                LdapUserSynchronizer.Synchronize(_settings);
+            }
+
+            // validation
+            Assert.Throws<ForbiddenException>(() => LdapAuthorization.Demand(null));
+            Assert.IsType<ResponseForbidden>(LdapConnectionAction.Load(null));
+            Assert.Null(LdapConnectionAction.Resolve(null, out var refusal));
+            Assert.IsType<ResponseForbidden>(refusal);
         }
 
         /// <summary>
