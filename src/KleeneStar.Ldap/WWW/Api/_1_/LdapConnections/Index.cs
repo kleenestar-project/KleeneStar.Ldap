@@ -265,7 +265,7 @@ namespace KleeneStar.Ldap.WWW.Api._1_.LdapConnections
         /// <returns>The resulting settings.</returns>
         private static LdapSourceSettings Merge(LdapSourceSettings stored, RestApiCrudFormData payload, out List<string> invalid)
         {
-            var settings = stored?.Clone() ?? new LdapSourceSettings { Key = null, Name = null };
+            var settings = stored?.Copy() ?? new LdapSourceSettings { Key = null, Name = null };
 
             invalid = [];
             LdapConnectionItem.Apply(payload, settings, invalid);

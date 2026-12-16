@@ -103,7 +103,7 @@ namespace KleeneStar.Ldap.WebLdap
             lock (_sync)
             {
                 var list = Read(out var root).ToList();
-                var stored = connection.Clone();
+                var stored = connection.Copy();
 
                 if (!Guid.TryParse(stored.Id, out var id) || id == Guid.Empty || list.Any(x => x.ResolveId() == id))
                 {
@@ -140,7 +140,7 @@ namespace KleeneStar.Ldap.WebLdap
                     return false;
                 }
 
-                var stored = connection.Clone();
+                var stored = connection.Copy();
                 stored.Id = id.ToString();
 
                 if (string.IsNullOrEmpty(stored.ServicePassword))

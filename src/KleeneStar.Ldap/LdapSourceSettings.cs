@@ -165,7 +165,7 @@ namespace KleeneStar.Ldap
         /// Returns a copy of the settings.
         /// </summary>
         /// <returns>The copy.</returns>
-        public LdapSourceSettings Clone()
+        public LdapSourceSettings Copy()
         {
             return (LdapSourceSettings)MemberwiseClone();
         }

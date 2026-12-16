@@ -292,7 +292,7 @@ namespace KleeneStar.Ldap.Test
         [Fact]
         public void IncompleteConnection_IsRefused()
         {
-            var settings = _settings.Clone();
+            var settings = _settings.Copy();
             settings.SearchBase = null;
 
             Assert.NotNull(LdapUserSynchronizer.Check(settings));
