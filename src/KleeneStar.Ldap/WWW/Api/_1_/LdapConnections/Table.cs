@@ -47,13 +47,20 @@ namespace KleeneStar.Ldap.WWW.Api._1_.LdapConnections
         protected override IEnumerable<RestApiTableColumn> RetrieveDefaultColumns(IRequest request)
         {
             yield return Column(request, "name", true);
-            yield return Column(request, "key", true);
-            yield return Column(request, "protocol", true);
-            yield return Column(request, "server", true);
+            yield return Column(request, "key", true, new RestApiTableColumnTemplateCode());
+            yield return Column(request, "protocol", true, TableTemplates.Names());
+            yield return Column(request, "server", true, new RestApiTableColumnTemplateCode());
             yield return Column(request, "signin", true);
             yield return Column(request, "sync", true);
             yield return Column(request, "lastsync", true);
-            yield return Column(request, "state", true);
+            yield return Column(request, "state", true, new RestApiTableColumnTemplateChip("secondary")
+            {
+                Items =
+                [
+                    new() { Id = "enabled", Text = I18N.Translate(request, "kleenestar.ldap:connection.state.enabled"), Color = "success" },
+                    new() { Id = "disabled", Text = I18N.Translate(request, "kleenestar.ldap:connection.state.disabled"), Color = "danger" }
+                ]
+            });
         }
 
         /// <summary>
@@ -112,9 +119,7 @@ namespace KleeneStar.Ldap.WWW.Api._1_.LdapConnections
                                     ? string.Format(CultureInfo.InvariantCulture, I18N.Translate(request, "kleenestar.ldap:connection.sync.every"), settings.SyncInterval)
                                     : I18N.Translate(request, "kleenestar.ldap:connection.sync.manual"),
                                 "lastsync" => Describe(last, request),
-                                "state" => I18N.Translate(request, settings.Enabled
-                                    ? "kleenestar.ldap:connection.state.enabled"
-                                    : "kleenestar.ldap:connection.state.disabled"),
+                                "state" => settings.Enabled ? "enabled" : "disabled",
                                 _ => null
                             }
                         })
@@ -159,14 +164,16 @@ namespace KleeneStar.Ldap.WWW.Api._1_.LdapConnections
         /// <param name="request">The request.</param>
         /// <param name="id">The id.</param>
         /// <param name="visible">Whether it is shown by default.</param>
+        /// <param name="template">How the column shows its values, or <see langword="null"/> for text.</param>
         /// <returns>The column.</returns>
-        private static RestApiTableColumn Column(IRequest request, string id, bool visible)
+        private static RestApiTableColumn Column(IRequest request, string id, bool visible, IRestApiTableColumnTemplate template = null)
         {
             return new RestApiTableColumn
             {
                 Id = id,
                 Label = I18N.Translate(request, $"kleenestar.ldap:connection.column.{id}"),
-                Visible = visible
+                Visible = visible,
+                Template = template
             };
         }
 
