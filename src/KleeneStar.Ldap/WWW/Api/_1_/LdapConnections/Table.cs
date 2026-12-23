@@ -1,4 +1,5 @@
 using KleeneStar.Core;
+using KleeneStar.Core.WebControl;
 using KleeneStar.Core.WebRestApi;
 using KleeneStar.Ldap.WebLdap;
 using KleeneStar.Ldap.WebParameter;
@@ -53,14 +54,13 @@ namespace KleeneStar.Ldap.WWW.Api._1_.LdapConnections
             yield return Column(request, "signin", true);
             yield return Column(request, "sync", true);
             yield return Column(request, "lastsync", true);
-            yield return Column(request, "state", true, new RestApiTableColumnTemplateChip("secondary")
-            {
-                Items =
+            yield return Column(request, "state", true, new ValueChipTemplate
+            (
                 [
-                    new() { Id = "enabled", Text = I18N.Translate(request, "kleenestar.ldap:connection.state.enabled"), Color = "success" },
-                    new() { Id = "disabled", Text = I18N.Translate(request, "kleenestar.ldap:connection.state.disabled"), Color = "danger" }
+                    new() { Id = "enabled", Text = I18N.Translate(request, "kleenestar.ldap:connection.state.enabled"), Color = "success", Symbol = ChoiceIcon.ClassOf(ChoiceIcon.State("enabled")) },
+                    new() { Id = "disabled", Text = I18N.Translate(request, "kleenestar.ldap:connection.state.disabled"), Color = "danger", Symbol = ChoiceIcon.ClassOf(ChoiceIcon.State("disabled")) }
                 ]
-            });
+            ));
         }
 
         /// <summary>
