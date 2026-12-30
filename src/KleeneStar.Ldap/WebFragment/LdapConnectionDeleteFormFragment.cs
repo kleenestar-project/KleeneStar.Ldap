@@ -1,7 +1,7 @@
+using KleeneStar.Core.WebFragment;
 using KleeneStar.Ldap.WebParameter;
 using WebExpress.WebApp.WebApiControl;
 using WebExpress.WebApp.WebControl;
-using WebExpress.WebApp.WebFragment;
 using WebExpress.WebApp.WebSection;
 using WebExpress.WebCore.WebAttribute;
 using WebExpress.WebCore.WebFragment;
@@ -15,7 +15,7 @@ namespace KleeneStar.Ldap.WebFragment
     [Section<SectionContentPreferences>]
     [Scope<global::KleeneStar.Ldap.WWW.Settings.LdapConnection._ldapconnectionid_.Delete>]
     [Cache]
-    public sealed class LdapConnectionDeleteFormFragment : FragmentControlDataFormDelete
+    public sealed class LdapConnectionDeleteFormFragment : HoldDeleteFormFragmentBase
     {
         /// <summary>
         /// Initializes a new instance of the class.
@@ -24,8 +24,6 @@ namespace KleeneStar.Ldap.WebFragment
         public LdapConnectionDeleteFormFragment(IFragmentContext fragmentContext)
             : base(fragmentContext)
         {
-            Content.Text = _ => "kleenestar.ldap:connection.delete.description";
-
             this.DataService<global::KleeneStar.Ldap.WWW.Api._1_.LdapConnections.Index>();
             ItemId = renderContext => renderContext.Request.GetParameter<LdapConnectionIdParameter>()?.Value;
         }

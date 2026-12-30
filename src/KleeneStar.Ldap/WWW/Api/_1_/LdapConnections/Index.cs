@@ -1,5 +1,6 @@
 using KleeneStar.Core;
 using KleeneStar.Core.WebIdentity;
+using KleeneStar.Core.WebRestApi;
 using KleeneStar.Ldap.WebLdap;
 using KleeneStar.Ldap.WebRestApi;
 using KleeneStar.Model.Entities;
@@ -92,6 +93,20 @@ namespace KleeneStar.Ldap.WWW.Api._1_.LdapConnections
         protected override IEnumerable<LdapConnectionItem> Retrieve(IQuery<LdapConnectionItem> query, IQueryContext context, IRequest request)
         {
             return query.Apply(LdapHub.Store.GetConnections().Select(LdapConnectionItem.From).AsQueryable()).ToList();
+        }
+
+        /// <summary>
+        /// Returns what the delete dialog asks: it names the connection and says what becomes of
+        /// its accounts.
+        /// </summary>
+        /// <param name="query">The query selecting the connection.</param>
+        /// <param name="request">The request.</param>
+        /// <returns>The answer.</returns>
+        protected override IRestApiCrudResultRetrieveDelete RetrieveForDelete(IQuery<LdapConnectionItem> query, IRequest request)
+        {
+            var data = Retrieve(query, null, request).FirstOrDefault();
+
+            return DeletePrompt.Ask(RetrieveForDelete(request, data), request, data?.Name, I18N.Translate(request, "kleenestar.ldap:connection.delete.description"));
         }
 
         /// <summary>
